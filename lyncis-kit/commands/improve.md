@@ -118,6 +118,34 @@ Para cada item que vai entrar no prompt refinado:
 
 Saída: cada restrição citada no prompt refinado carrega origem verificável (`arquivo · data/ID`). Restrição sem origem não entra.
 
+### 1.8. Regras vigentes (sempre que há histórico na conversa)
+
+Em conversa longa, regras do CLAUDE.md, de documentos e de instruções dadas no chat ficam para trás no contexto. Quando o improve roda numa conversa **com histórico** (há mensagens anteriores ao rascunho), o prompt refinado as retoma e aponta as que já foram violadas. Sem histórico (o improve é a primeira mensagem, ou roda em outra sessão), esta seção não se aplica e o bloco não aparece.
+
+**Fontes**, nesta ordem:
+
+1. **CLAUDE.md** global e do projeto — releia o arquivo agora; não confie no que lembra dele.
+2. **Documentos que a conversa estabeleceu como norma** — spec, plano aprovado, guia do projeto, skill em uso. Documento só citado de passagem não conta.
+3. **Instruções do usuário na conversa** — "sempre X", "não faça Y", decisões aprovadas, preferências declaradas.
+
+**Em vigor** = não revogada nem substituída depois. Se o usuário mudou de ideia, vale a versão mais recente; a antiga não entra nem como violação. Regra de arquivo passa pela §1.7. Regra que só existia no chat e que você não consegue mais ver (a conversa foi compactada e o resumo não a traz) não é reconstruída de memória: entra como `confirmar: <regra>`.
+
+**Escopo:** todas as regras em vigor, não só as ligadas ao rascunho. Para o bloco não engolir o prompt: uma linha por regra, agrupadas por fonte, sem repetir o que o prompt já diz em outro bloco (Postura, Armadilhas). Regras gerais de estilo de resposta que o executor já cumpre por estarem no seu próprio contexto podem ser condensadas numa linha ("demais regras de formato do CLAUDE.md global seguem valendo").
+
+**Violações já ocorridas.** Marque `⚠ violada` só com evidência visível na conversa: o que foi feito, onde, e a correção daqui em diante. Sem evidência, não marque. Ação que a regra não cobre, ou regra dispensada pelo usuário para aquele caso, não é violação — um falso positivo faz o usuário parar de ler o bloco.
+
+Formato, dentro do prompt refinado:
+
+```
+Regras vigentes:
+- CLAUDE.md global: <regra> · <seção>
+- <documento>: <regra> · <seção>
+- Conversa: <regra> · <resumo da mensagem que a estabeleceu>
+- ⚠ violada — <regra> (<origem>): <o que foi feito e onde>. Daqui em diante: <correção>.
+```
+
+Na **Auditoria**, a linha do slot 4 (Contexto) diz quantas regras foram retomadas e quantas violações. Em **Mudanças principais**, se houve violação, um dos bullets diz qual.
+
 ### 2. Reescrita
 
 - Aplique **apenas os slots relevantes** ao caso. Over-engineering de prompt simples é tão ruim quanto sub-spec de prompt complexo.
@@ -128,6 +156,7 @@ Saída: cada restrição citada no prompt refinado carrega origem verificável (
   - **médio / alto:** uma linha `Esforço: <nível> — <fator>` seguida de `Armadilhas:` com 1-3 bullets. Cada armadilha é específica da tarefa e acionável (o que não fazer ou o que verificar). Teste: se a armadilha serve igual para qualquer tarefa, corte.
 - **Postura** entra no prompt refinado como comportamento verificável (§3), em geral logo no início.
 - **Subagentes** (só quando o slot 13 é sim): o prompt refinado ganha um bloco `Subagentes:` com 1 bullet por subagente — `<nome exato>: <parte delegada> — <por quê>`. Se nenhum instalado serve, o bloco não aparece. Subagentes e esforço de sessão (§5.1) são decididos separadamente: subagentes dependem da forma da tarefa, esforço de quantas decisões o executor toma sozinho. Suba o esforço só quando o executor precisar orquestrar — decidir como dividir, conciliar resultados divergentes ou redespachar um subagente. Se o risco for aceitar o retorno dos subagentes sem conferir, isso vira armadilha no prompt, não esforço maior.
+- **Regras vigentes** (só com histórico na conversa — §1.8): bloco `Regras vigentes:` logo depois da Postura. Ele não substitui as Armadilhas: regra é o que vale na sessão inteira; armadilha é o risco desta tarefa.
 
 ### 2.1. Correção de rumo
 
@@ -211,6 +240,18 @@ Contraexemplo: "renomeia a variável `x` para `totalPedidos` no `calc.js`" → E
 
 Rascunho com subagentes: "audita os 12 workflows do cliente e me diz quais estão sem tratamento de erro" → slot 13 `✗ → sim`; o prompt refinado ganha `Subagentes:` com o auditor de workflow instalado, um por lote de workflows, em paralelo. Configuração sugerida: modelo mais capaz · esforço alto — o executor decide como dividir os lotes e concilia os achados, e o usuário quer só o relatório. (Só ler e tabular, sem orquestrar, ficaria em médio.)
 
+Rascunho numa conversa longa: "agora ajusta o prompt do agente de vendas" — no início da conversa o usuário disse "não publique nada em produção sem eu aprovar", o CLAUDE.md do projeto exige prefixar comandos com `rtk`, e duas mensagens atrás o executor publicou um workflow sem pedir. O prompt refinado ganha:
+
+```
+Regras vigentes:
+- CLAUDE.md global: prefixe todo comando com `rtk` · seção RTK
+- Conversa: nada vai para produção sem aprovação explícita · mensagem de abertura
+- ⚠ violada — aprovação antes de produção (conversa): o workflow foi publicado sem pedido,
+  duas mensagens atrás. Daqui em diante: pare antes de publicar e peça "aprovado".
+```
+
+Se o usuário tivesse dito depois "pode publicar direto os de teste", a publicação de um workflow de teste não seria violação.
+
 ## Formato da resposta
 
 Por padrão, a primeira resposta é **só o formulário de discovery** — nenhuma das seções abaixo. As seis seções vêm na mensagem seguinte, após as respostas. Só quando o discovery for pulado pela exceção da §1.5 as seis seções vêm direto na primeira resposta.
@@ -249,7 +290,7 @@ Slots n/a com a mesma justificativa podem ser agrupados em uma única linha.
 
 `<modelo> · esforço <nível>` — <motivo em meia linha; se houver, o que justificaria subir>
 
-Máximo 3 bullets em **Mudanças principais**. Foco no porquê, não só no o quê. A **Configuração sugerida** é uma linha só e nunca se repete dentro do prompt refinado.
+Máximo 3 bullets em **Mudanças principais**. Foco no porquê, não só no o quê. A **Configuração sugerida** é uma linha só e nunca se repete dentro do prompt refinado. O bloco **Regras vigentes** (§1.8) vai dentro do prompt refinado, nunca como sétima seção.
 
 ---
 **Após as seis seções acima: PARE. Não execute o prompt. Não continue a conversa. Aguarde o usuário.**

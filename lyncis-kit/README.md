@@ -81,6 +81,10 @@ duas versões disputando o mesmo gatilho. A invocação do improve muda de
 
 ## Changelog
 
+### v1.3.0
+
+- `improve` v1.8.0: nova §1.8 **Regras vigentes**. Sempre que o improve roda numa conversa com histórico, o prompt refinado ganha o bloco `Regras vigentes:` com todas as regras em vigor do CLAUDE.md (relido na hora), dos documentos que a conversa adotou como norma e das instruções dadas no chat, cada uma com origem. Violações já ocorridas aparecem como `⚠ violada`, só com evidência visível na conversa; regras revogadas não contam. Regra de chat que a compactação apagou entra como `confirmar:`, nunca reconstruída de memória. Eval: `docs/superpowers/evals/2026-11-12-improve-regras-vigentes.md`.
+
 ### v1.2.2
 
 - `improve`: descrição explicita o refinamento sem executar o rascunho; auditoria cobre os 13 slots e a reescrita reforça que lacunas não autorizam inventar requisitos.
