@@ -1,6 +1,6 @@
 ---
 name: "encerrar-sessao"
-description: "Encerra uma sessão de trabalho do Claude Code/Cowork em 6 estágios com gates: coleta sinais, checa conformidade com as normas de documentação do projeto, propõe diffs, propõe melhorias nas skills com base no atrito real da sessão, grava um handoff para a próxima sessão e registra no log de ambiente o que só uma revisão periódica resolve — sugerindo a skill revisar-ambiente quando a evidência acumula. Nada é escrito no projeto sem aprovação explícita. Use quando o pedido for encerrar/fechar a sessão, \"terminar por hoje\", \"wrap up\", \"fecha aí\", \"documenta o que fizemos\", ou antes de trocar de projeto."
+description: "Encerra uma sessão de trabalho do Claude Code/Cowork em 6 estágios: coleta sinais, checa conformidade com as normas de documentação do projeto e aplica direto o que a norma exige (relatando o que preencheu), propõe melhorias nas skills com base no atrito real da sessão e só as aplica após aprovação, grava um handoff para a próxima sessão e registra no log de ambiente o que só uma revisão periódica resolve — sugerindo a skill revisar-ambiente quando a evidência acumula. Use quando o pedido for encerrar/fechar a sessão, \"terminar por hoje\", \"wrap up\", \"fecha aí\", \"documenta o que fizemos\", ou antes de trocar de projeto."
 ---
 
 # Encerramento de sessão
@@ -20,10 +20,13 @@ Encerramento sem gate degrada de dois jeitos, e os dois são silenciosos:
 1. **Vira teatro.** Se a skill "precisa" propor melhoria toda sessão, ela
    inventa melhoria. Depois de cinco sugestões genéricas o usuário para de ler —
    e perde a sexta, que era real.
-2. **Vira escrita automática.** "É só um CHANGELOG" é como começa a poluição do
+2. **Vira escrita além da norma.** "É só um README" é como começa a poluição do
    repo com arquivos que ninguém pediu e ninguém lê.
 
-Os gates existem para o usuário reprovar uma tabela de 4 linhas, não um commit.
+Por isso a documentação é aplicada direto, mas **só o que uma norma escrita do
+projeto exige**, e sempre relatada arquivo a arquivo. Já a edição de skill muda
+o comportamento de todas as sessões futuras: ela continua com gate, para o
+usuário reprovar uma proposta de 4 linhas, não uma regressão.
 
 ## Divisão de trabalho com as outras skills do kit
 
@@ -41,18 +44,21 @@ Os gates existem para o usuário reprovar uma tabela de 4 linhas, não um commit
 |---|---|---|---|
 | 1 | Coleta de sinais | não | automático |
 | 2 | Descoberta de normas + conformidade | não | automático |
-| 3 | **Diffs de documentação propostos** | não | 🚦 **aprovação** |
+| 3 | **Documentação aplicada** | **sim** (só o que a norma exige) | automático, relatado |
 | 4 | **Melhorias de skill propostas** | não | 🚦 **aprovação** |
-| 5 | Aplicação do que foi aprovado | **sim** | mecânico |
-| 6 | Handoff + log de ambiente + relatório | **sim** (só `.claude/`) | mecânico |
+| 5 | Aplicação das melhorias de skill aprovadas | **sim** | mecânico, relatado |
+| 6 | Handoff + log de ambiente + `.gitignore` + relatório | **sim** | mecânico |
 
-**Estágios 1–4 são read-only. Nenhuma ferramenta de escrita pode ser chamada
-antes do estágio 5.** Se você se pegar prestes a editar algo no estágio 2, pare:
-aquilo é conteúdo do estágio 3.
+**Estágios 1, 2 e 4 são read-only.** No estágio 3 a única escrita permitida é
+documentação exigida por norma do estágio 2. Skill nenhuma é editada antes do
+estágio 5. Se você se pegar prestes a editar algo no estágio 2, pare: aquilo é
+conteúdo do estágio 3.
 
-**Nos estágios 🚦: apresente, PARE, espere.** Não emende o próximo estágio na
-mesma resposta. Aprovação parcial é normal — aplique só os itens aprovados,
-item a item, nunca em bloco.
+**No estágio 4 🚦: apresente, PARE, espere.** A primeira resposta leva os
+estágios 1–4 (documentação já aplicada, propostas de skill apresentadas) e para.
+Aprovação parcial é normal — no estágio 5, aplique só os itens aprovados, item
+a item, nunca em bloco. **Sem nenhuma proposta de skill, não há gate:** siga
+direto para o estágio 6 na mesma resposta.
 
 ---
 
@@ -100,21 +106,43 @@ mais que isso.
 Monte a tabela de conformidade. Uma linha por norma que se aplica ao que foi
 feito nesta sessão. Normas que não foram tocadas não entram na tabela.
 
-| Norma | Onde está escrita | Status | Ação proposta |
+| Norma | Onde está escrita | Status | Ação |
 |---|---|---|---|
 | ex.: "toda decisão de arquitetura vira ADR" | `CLAUDE.md §4` | violada | criar `docs/adr/007-...md` |
 
 Status: `ok` / `violada` / `n/a`. Só isso.
 
-## Estágio 3 — Diffs de documentação 🚦
+## Estágio 3 — Documentação aplicada (automático)
 
-Para cada linha `violada` do estágio 2, apresente **o diff literal** — arquivo,
-trecho antes, trecho depois. Não descreva a mudança em prosa; mostre.
+Para cada linha `violada` do estágio 2, **aplique** a correção direto, sem
+pedir aprovação.
 
-Se a tabela não tem nenhuma linha `violada`: diga "nenhum diff de documentação
-proposto" e siga. **Isso é um resultado bom, não uma falha da skill.**
+**Limites da escrita automática:**
 
-PARE. Espere aprovação item a item.
+- Edite arquivos que **já existem** (CHANGELOG, CLAUDE.md, docs, índices).
+- Crie arquivo novo **só quando a norma manda criar** (ex.: "toda decisão vira
+  ADR em `docs/adr/`"). Arquivo que nenhuma norma escrita pede não é criado.
+- Siga o formato que a norma ou os registros vizinhos usam (cabeçalho, data,
+  ordem). Não reorganize nem reescreva o que já está lá: só acrescente ou
+  corrija o trecho que a sessão tornou necessário.
+- Preencha só com fato da sessão (o que foi feito, decidido, verificado). Se o
+  preenchimento exigir uma decisão que a sessão não tomou (número de versão,
+  status de uma decisão, nome que ninguém escolheu), **não chute**: deixe a
+  linha `violada` sem aplicar e liste em Pendências.
+- Se a edição falhar (arquivo read-only, conflito, formato que você não
+  entende), não force: registre em Pendências e siga.
+
+**Relato obrigatório.** Para cada item aplicado, uma entrada no relatório:
+
+```
+<arquivo>  (editado | criado)
+Norma:      <regra> · <onde está escrita>
+Preenchido: <o trecho escrito, literal — ou as primeiras linhas, se longo>
+```
+
+Se a tabela não tem nenhuma linha `violada`: diga "nenhuma documentação
+aplicada — tudo em conformidade" e siga. **Isso é um resultado bom, não uma
+falha da skill.**
 
 ## Estágio 4 — Melhoria contínua das skills 🚦
 
@@ -185,10 +213,16 @@ uma proposta equivalente já foi recusada antes, **não reproponha**.
 
 PARE. Espere aprovação item a item.
 
-## Estágio 5 — Aplicação (mecânico)
+## Estágio 5 — Aplicação das melhorias de skill (mecânico)
 
-Aplique **apenas** o que foi aprovado, um item por vez. Nada aprovado → nada
-escrito, e o estágio se resume a uma linha no relatório.
+Aplique **apenas** as propostas do estágio 4 que foram aprovadas, uma por vez,
+sem pedir confirmação de novo. Nada aprovado → nada escrito, e o estágio se
+resume a uma linha no relatório.
+
+Depois de aplicar, **mostre o que executou**: para cada proposta, o arquivo
+editado e o diff como ficou de fato (não o proposto, se você precisou ajustar
+algo ao aplicar — e diga o que mudou e por quê). Proposta aprovada que não pôde
+ser aplicada aparece com o motivo.
 
 Ao editar um SKILL.md, use a skill `skill-creator` se ela estiver disponível —
 ela conhece o formato do frontmatter e a validação de `description`. Se não
@@ -202,10 +236,8 @@ reinstalar.
 
 **Destino:** `.claude/handoff.md` na raiz do projeto — arquivo local, não
 versionado. Se `.gitignore` existir e não cobrir `.claude/handoff.md` e
-`.claude/ambiente-log.md`, **proponha** essas duas linhas — não `.claude/`
-inteiro, porque `.claude/settings.json` é versionado (é uma escrita: precisa de
-aprovação). Se o usuário recusar, grave assim mesmo e avise que vai aparecer no
-diff.
+`.claude/ambiente-log.md`, **acrescente** essas duas linhas direto e avise no
+relatório — não `.claude/` inteiro, porque `.claude/settings.json` é versionado.
 
 **Idempotência.** O arquivo tem esta forma:
 
@@ -237,8 +269,8 @@ O handoff é sobrescrito a cada sessão (menos `## Descartadas`); o log **acumul
 a `revisar-ambiente` tem entre sessões — sem ele, ela audita de memória de
 treino.
 
-**Destino:** `.claude/ambiente-log.md` — local, não versionado (a proposta de
-`.gitignore` do 6a já o cobre). Formato:
+**Destino:** `.claude/ambiente-log.md` — local, não versionado (as linhas de
+`.gitignore` do 6a já o cobrem). Formato:
 
 ```markdown
 ---
@@ -260,7 +292,7 @@ resolve sozinho:
 | Tipo | Quando entra | Destino típico |
 |---|---|---|
 | `lacuna-skill` | Atrito real que reprovou em T2 (nenhuma linha causou), ou skill de plugin sem fonte acessível | `skill:<nome>` |
-| `norma-violada` | Linha `violada` do estágio 2 cujo diff **não** foi aplicado | `claude-md` ou `docs` |
+| `norma-violada` | Linha `violada` do estágio 2 que **não** pôde ser aplicada no estágio 3 (decisão pendente, falha de escrita) | `claude-md` ou `docs` |
 | `instrucao-repetida` | O usuário repetiu na sessão uma instrução que não está escrita em lugar nenhum do projeto | `claude-md` |
 | `permissao-repetida` | O mesmo comando ou ferramenta pediu aprovação 2+ vezes na sessão (quando visível no transcript) | `permissoes` |
 | `claude-md-desatualizado` | O CLAUDE.md afirma algo que a sessão provou falso (comando, caminho, convenção) | `claude-md` |
@@ -317,7 +349,11 @@ Markdown, factual, sem adjetivo de auto-avaliação:
 - **Feito nesta sessão** — máx. 5 bullets, no passado, verificáveis
 - **Pendências abertas** — item · arquivo/local · próximo passo concreto
 - **Conformidade documental** — a tabela do estágio 2
-- **Melhorias de skill** — a tabela do estágio 4, ou "nenhuma proposta"
+- **Documentação aplicada** — o relato do estágio 3, um bloco por arquivo, ou
+  "nenhuma documentação aplicada"
+- **Melhorias de skill** — as propostas do estágio 4, ou "nenhuma proposta";
+  depois da aprovação, o que foi aplicado no estágio 5
+- **`.gitignore`** — só se o 6a acrescentou linhas
 - **Handoff** — um parágrafo. Contexto suficiente para a próxima sessão começar
   sem reler esta. Estado e decisão, não narrativa.
 - **Ambiente** — só se o gatilho 6c disparou
@@ -330,7 +366,7 @@ Cada item abaixo é **falha de aceite**, não preferência de estilo.
 
 | # | Antipadrão | Por que mata a skill |
 |---|---|---|
-| 1 | Escrita silenciosa — criar/alterar arquivo "óbvio" sem diff aprovado | Uma vez que o usuário não confia no que ela grava, ele para de rodá-la |
+| 1 | Escrita silenciosa — alterar documentação sem relatar o trecho preenchido, escrever o que nenhuma norma exige, ou editar skill sem aprovação | Uma vez que o usuário não confia no que ela grava, ele para de rodá-la |
 | 2 | Sugestão que não passa nos testes T1–T4 do estágio 4 | Boas práticas genéricas o usuário já conhece; o valor está no que falhou aqui |
 | 3 | Melhoria performática — propor algo toda sessão | Ruído recorrente treina o usuário a pular a seção inteira |
 | 4 | Vazar nome de cliente, caminho ou convenção de outro projeto | Quebra a premissa de portabilidade |
@@ -344,6 +380,7 @@ Cada item abaixo é **falha de aceite**, não preferência de estilo.
 | 12 | Duplicar no log uma chave que já está aberta | Esconde a recorrência, que é justamente o sinal que o gatilho procura |
 | 13 | Executar a `revisar-ambiente` sem o usuário aceitar | Transforma um encerramento de 2 minutos em uma auditoria que ninguém pediu |
 | 14 | Editar o cache de um plugin achando que é a fonte | A edição some na próxima atualização e o usuário acha que foi aplicada |
+| 15 | Chutar no preenchimento de documentação (versão, status, decisão que a sessão não tomou) | Documento errado escrito sem gate é pior que documento faltando |
 
 ---
 
@@ -372,8 +409,9 @@ Cada item abaixo é **falha de aceite**, não preferência de estilo.
 O encerramento está completo quando:
 
 1. Todo sinal do estágio 1 tem `encontrado` ou `n/a` explícito.
-2. Nenhum arquivo do projeto foi escrito sem aprovação nomeada (handoff e log em
-   `.claude/` são a exceção mecânica).
+2. Toda escrita de documentação corresponde a uma linha `violada` do estágio 2
+   e aparece no relatório com o trecho preenchido; nenhuma skill foi editada
+   sem aprovação nomeada; toda skill editada aparece com o diff aplicado.
 3. O handoff cabe em um parágrafo e não cita nada que não esteja no projeto.
 4. Toda proposta do estágio 4 exibe T1–T4 preenchidos com material literal —
    citação do transcript e linha citada do SKILL.md. Proposta sem os quatro

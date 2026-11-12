@@ -18,6 +18,8 @@ configurar-projeto ──grava──▶ CLAUDE.md (bloco <!-- ambiente:contrato 
                               .claude/ambiente-log.md (zerado)
 
 encerrar-sessao ──lê──▶ contrato (fonte de normas)
+                ──aplica──▶ documentação exigida pela norma (relata o que preencheu)
+                ──propõe──▶ melhorias de skill (gate) → aplica as aprovadas
                 ──grava──▶ .claude/handoff.md   (sobrescrito por sessão)
                 ──grava──▶ .claude/ambiente-log.md (acumula evidência + contador)
                 ──sugere──▶ revisar-ambiente quando:
@@ -30,9 +32,12 @@ revisar-ambiente ──lê──▶ log + contrato + settings
                  ──fecha──▶ log (tratadas, expiradas, contador zerado)
 ```
 
-Regra comum às três: **nada é escrito no projeto sem aprovação item a item.**
-As únicas escritas mecânicas são `handoff.md` e `ambiente-log.md`, ambos locais
-e não versionados.
+Regra comum às três: **nada é escrito no projeto sem aprovação item a item**,
+com uma exceção: a `encerrar-sessao` aplica direto a documentação que uma norma
+escrita do projeto exige, e relata arquivo a arquivo o que preencheu. Edição de
+skill e de CLAUDE.md pela `revisar-ambiente`/`configurar-projeto` continuam com
+gate. As demais escritas mecânicas são `handoff.md`, `ambiente-log.md` e as duas
+linhas de `.gitignore` que os cobrem.
 
 ## Arquivos que o kit cria no projeto
 
@@ -80,6 +85,11 @@ duas versões disputando o mesmo gatilho. A invocação do improve muda de
 `/improve:improve` para `/lyncis-kit:improve`.
 
 ## Changelog
+
+### v1.4.0
+
+- `encerrar-sessao`: a documentação exigida por norma do projeto passa a ser **aplicada direto** no estágio 3, sem gate, e o relatório mostra arquivo a arquivo a norma e o trecho preenchido. Limites: só edita arquivo existente ou cria o que a norma manda criar; nunca chuta decisão que a sessão não tomou (vira Pendência). O `.gitignore` de handoff/log também é aplicado direto.
+- Melhorias de skill continuam com gate (estágio 4); após a aprovação, o estágio 5 aplica sem perguntar de novo e mostra o diff efetivamente aplicado. Sem proposta de skill, o encerramento roda inteiro numa resposta.
 
 ### v1.3.0
 
