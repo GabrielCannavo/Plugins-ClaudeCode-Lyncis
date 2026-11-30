@@ -183,9 +183,29 @@ Identifique os anti-padrões presentes no rascunho **original** (não no refinad
 
 Anti-padrões são defeitos do **rascunho**. Os riscos da **tarefa** (armadilhas, slot 11) não entram aqui — vão dentro do prompt refinado.
 
-### 5. Skills sugeridas
+### 5. Recursos sugeridos
 
-Sugira de 0 a 3 skills/ferramentas do Claude que ajudariam a **executar** o prompt refinado (não a refiná-lo), cada uma com uma justificativa de meia linha. Sugira apenas o que for claramente pertinente e que você realmente conhece — **não invente nomes de skills**. Se nada se aplica, escreva "nenhuma skill específica necessária".
+Sugira de 0 a 3 recursos que ajudariam a **executar** o prompt refinado (não a refiná-lo). Recurso é qualquer coisa que a sessão oferece: skill, ferramenta, agente, conector MCP, recurso visual ou de orquestração.
+
+**Fonte única: o inventário desta sessão** — as ferramentas carregadas e as adiadas (lista de deferred tools), as skills disponíveis, os tipos de agente e os conectores MCP conectados. Não use memória de treino nem pesquisa web para decidir o que existe: o que não está no inventário não é recomendado, por mais que você lembre dele. Ferramenta adiada entra com o nome exato da lista. Conector que exige autenticação ou falhou ao conectar não entra (no máximo, uma nota de que precisa ser autorizado).
+
+Formato de cada item: `<nome exato>` (<tipo>): meia linha do porquê **nesta** tarefa. Tipos: skill · ferramenta · agente · conector · visual · orquestração.
+
+Categorias que costumam mudar a execução, quando estão no inventário:
+
+- **Visual** — visualize para comparar opções, mostrar diagrama ou coletar escolhas; artifact para entrega que outras pessoas vão abrir.
+- **Orquestração** — lista de tarefas/plano para execução com várias etapas; sessões paralelas para trabalhos independentes que terminam em entrega própria.
+- **Domínio** — skill ou conector específico do que o prompt pede (ex.: a skill de copy para posts, o conector do n8n para workflow).
+
+Subagentes já têm o slot 13: não repita aqui o mesmo agente. Sem nada pertinente, escreva "nenhum recurso específico necessário" — é o resultado certo para tarefa simples. No Codex ou no terminal sem esses recursos, a lista se limita ao que existe ali.
+
+### 5.2. Experiência do próprio improve
+
+O improve também usa o inventário na própria interação com o usuário, sempre com degradação para texto puro:
+
+- **Discovery:** o formulário do visualize (§1.5) é o caso de referência. Se o inventário tem um mecanismo de coleta melhor para o caso (ex.: upload de arquivo dentro do formulário), use-o; se não tem visualize, texto numerado.
+- **Apresentação:** as seis seções continuam em markdown, com o prompt refinado num bloco de código pronto para copiar — nenhum recurso visual substitui esse bloco. Um recurso visual só complementa quando ajuda você a decidir (ex.: comparar duas versões do prompt), nunca como enfeite.
+- **Limite:** nenhum recurso de orquestração (lista de tarefas, sessão nova, botão de próximo passo, subagente) é usado para começar a executar o rascunho. A regra absoluta vale igual: antes das seis seções, só o discovery.
 
 ### 5.1. Configuração sugerida (modelo e esforço da sessão)
 
@@ -278,9 +298,9 @@ Slots n/a com a mesma justificativa podem ser agrupados em uma única linha.
 <texto pronto para colar>
 ```
 
-**Skills sugeridas:**
+**Recursos sugeridos:**
 
-- <0 a 3 bullets — skills que ajudam a executar o prompt refinado, com justificativa de meia linha. Se nada: "nenhuma skill específica necessária".>
+- <0 a 3 bullets — `<nome exato>` (<tipo>): meia linha do porquê, só recursos do inventário desta sessão (§5). Se nada: "nenhum recurso específico necessário".>
 
 **Mudanças principais:**
 

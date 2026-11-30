@@ -43,6 +43,7 @@ e `claude plugin update lyncis-kit@gabriel-local` (o `install` não faz upgrade)
 > Postura, e a regra de correção de rumo. A v1.7.0 adicionou a Configuração sugerida
 > (modelo e esforço da sessão) e o slot Subagentes; a v1.7.1 desacoplou
 > subagentes de esforço. A v1.8.0 adicionou as Regras vigentes (retoma
-> regras do CLAUDE.md, de documentos e da conversa, e aponta violações). A partir da v1.5.1 o improve vive só no `lyncis-kit`; o
+> regras do CLAUDE.md, de documentos e da conversa, e aponta violações). A v2.0.0
+> trocou Skills sugeridas por Recursos sugeridos, tirados do inventário da sessão. A partir da v1.5.1 o improve vive só no `lyncis-kit`; o
 > plugin avulso `improve-plugin/` e os instaladores por arquivo
 > (`instalar-*-improve.md`) foram removidos.

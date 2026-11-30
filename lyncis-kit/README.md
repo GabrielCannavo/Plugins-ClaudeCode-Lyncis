@@ -86,6 +86,10 @@ duas versões disputando o mesmo gatilho. A invocação do improve muda de
 
 ## Changelog
 
+### v2.0.0
+
+- `improve` v2.0.0: a seção "Skills sugeridas" vira **Recursos sugeridos** (§5) — de 0 a 3 skills, ferramentas, agentes, conectores, recursos visuais ou de orquestração, escolhidos **só do inventário da sessão** (ferramentas carregadas e adiadas, skills, agentes, conectores conectados), nunca de memória. Nova §5.2: o próprio improve usa o inventário na interação (formulário do discovery, complemento visual que ajude a decidir), sempre com degradação para texto e sem usar orquestração para executar o rascunho. Eval: `docs/superpowers/evals/2026-11-30-improve-recursos-sugeridos.md`.
+
 ### v1.4.0
 
 - `encerrar-sessao`: a documentação exigida por norma do projeto passa a ser **aplicada direto** no estágio 3, sem gate, e o relatório mostra arquivo a arquivo a norma e o trecho preenchido. Limites: só edita arquivo existente ou cria o que a norma manda criar; nunca chuta decisão que a sessão não tomou (vira Pendência). O `.gitignore` de handoff/log também é aplicado direto.
